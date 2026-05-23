@@ -42,3 +42,5 @@ copilot_cords_types.h
 # OS
 .DS_Store
 Thumbs.db
+coffeeTimer.cabal
+src/Main
