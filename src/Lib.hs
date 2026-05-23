@@ -29,19 +29,19 @@ srsFF setSig resetSig = r
     r = mux setSig true $ mux resetSig false prev
     prev = [False] ++ r
 
-alwaysBeen' :: Stream Int32 -> Stream Bool -> Stream Bool
+alwaysBeen' :: Stream Word16 -> Stream Bool -> Stream Bool
 alwaysBeen' len s = cnt >= (len - 1) -- && s
   where
     cnt = [0] ++ mux s (cnt + 1) 0
 
 
-once' :: Stream Int32 -> Stream Bool -> Stream Bool
+once' :: Stream Word16 -> Stream Bool -> Stream Bool
 once' len s = cnt > 0
   where
     cnt = [0] ++ mux s len (lim 0 $ cnt - 1)
     lim l x = mux (l < x) x l
 
-timer :: Stream Int32 -> Stream Bool -> Stream Bool 
+timer :: Stream Word16 -> Stream Bool -> Stream Bool 
 timer len s = oneShotFall $ once' len s
 
 weakPrevious, wP :: Stream Bool -> Stream Bool
@@ -82,7 +82,7 @@ after' a b = v
   where
     v = [False] ++ (not b) && (a || v)
 
-debounce :: Stream Int32 -> Stream Bool -> Stream Bool 
+debounce :: Stream Word16 -> Stream Bool -> Stream Bool 
 debounce len s = srsFF trigRise trigFall
   where
     trigRise = oneShotRise $ alwaysBeen' len s

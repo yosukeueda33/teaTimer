@@ -13,8 +13,26 @@ ISR(INT0_vect) {
   wake_requested = true;
 }
 
+// void readSensor(void) {
+//   sensorValue = ((PIND & _BV(PD2)) == 0);
+// }
+
 void readSensor(void) {
-  sensorValue = ((PIND & _BV(PD2)) == 0);
+  static uint8_t cnt = 0;
+  static bool stable = false;
+
+  bool raw = ((PIND & _BV(PD2)) == 0);
+
+  if (raw == stable) {
+    cnt = 0;
+  } else {
+    if (++cnt >= 20) {
+      stable = raw;
+      cnt = 0;
+    }
+  }
+
+  sensorValue = stable;
 }
 
 void change_led(bool x) {
@@ -88,7 +106,7 @@ void setup(void) {
 void loop(void) {
   readSensor();
 
-  _delay_ms(1);
+  _delay_ms(2);
 
   step();
 }

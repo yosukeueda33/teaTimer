@@ -34,10 +34,10 @@ stateToBlink :: Stream Word8 -> Stream Bool
 stateToBlink nowState = caseAction nowState $ bmmap (Const . myStateToW8) id  
                               [
                                 (Awake, true)
-                              , (SelectOneMin, blink' 500 100)
-                              , (SelectOneHalfMin, blink' 100 20)
-                              , (Counting, blink 2000)
-                              , (Finish, blink 100)
+                              , (SelectOneMin, blink' 250 50)
+                              , (SelectOneHalfMin, blink' 50 10)
+                              , (Counting, blink 1000)
+                              , (Finish, blink 50)
                               , (Sleep, false)
                               ]
 
@@ -48,7 +48,7 @@ myStateFlow ::Stream Bool -> Stream Bool -> Stream Bool
             -> [(Stream Word8, [(Stream Bool, Stream Word8)])]
 myStateFlow btn startTimer countTimer = bmmap cvt (bmmap id cvt)
                       [
-                        (Sleep, [(fall, Awake)])
+                        (Sleep, [(rise, Awake)])
                       , (Awake, [(fall, SelectOneMin)
                                 ,(hold, Finish)])
                       , (SelectOneMin, [(fall, SelectOneHalfMin)
@@ -64,7 +64,7 @@ myStateFlow btn startTimer countTimer = bmmap cvt (bmmap id cvt)
     cvt = Const . myStateToW8
     rise = oneShotRise' btn
     fall = oneShotFall' btn
-    hold = oneShotRise' $ alwaysBeen' 1000 btn
+    hold = oneShotRise' $ alwaysBeen' (Const (500::Word16)) btn
 
 myState :: Stream Bool -> Stream Word8
 myState btn = state
@@ -72,19 +72,19 @@ myState btn = state
     state = [myStateToW8 Sleep] ++ nextState
     countLen = [0] ++
                 mux (state == (Const $ myStateToW8 SelectOneMin))
-                  (Const 60000)
+                  (Const (30000::Word16))
                   (mux (state == (Const $ myStateToW8 SelectOneHalfMin))
-                    (Const 90000) (Const 0))
+                    (Const (45000::Word16)) (Const 0))
     nextState = stateFlow (myStateFlow btn startTimer countTimer) state
     startTimer, countTimer :: Stream Bool
     startTimer = oneShotRise' $ holdState SelectOneMin || holdState SelectOneHalfMin
     countTimer = timer countLen (oneShotRise (state == Const (myStateToW8 Counting)))
-    holdState s = alwaysBeen' (Const 3000) $ state == Const (myStateToW8 s)
+    holdState s = alwaysBeen' (Const (1500::Word16)) $ state == Const (myStateToW8 s)
 
 
 spec :: Spec
 spec = do
-  let state = myState $ debounce 40 rawSensorValue :: Stream Word8
+  let state = myState rawSensorValue -- $ debounce (Const (20::Word16)) rawSensorValue :: Stream Word8
   trigger "change_led" true [arg $ stateToBlink state]
   trigger "goto_sleep" (oneShotRise' $ state == (Const $ myStateToW8 Sleep)) []
 
