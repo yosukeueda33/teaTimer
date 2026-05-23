@@ -1,0 +1,44 @@
+# Stack / Haskell build artifacts
+.stack-work/
+dist/
+dist-newstyle/
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+
+# Cabal generated files
+cabal.project.local
+cabal.project.local~
+.ghc.environment.*
+
+# AVR build artifacts
+*.elf
+*.hex
+*.eep
+*.lss
+*.map
+*.sym
+*.lst
+*.obj
+*.bin
+*.analyze.o
+
+# Copilot generated C files
+copilot_cords.c
+copilot_cords.h
+copilot_cords_types.h
+
+# Arduino / temporary sketches
+*.ino.cpp
+
+# Editor / IDE
+.vscode/*
+!.vscode/tasks.json
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
